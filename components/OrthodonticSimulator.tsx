@@ -1,12 +1,14 @@
+'use client';
+
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
  */
 
 import React, { useState, useCallback, useEffect } from "react";
-import OrthodonticScene from "./OrthodonticScene";
-import { Tooth, TAD, ForceElastic, Archwire, BiomechanicsState } from "../types";
-import { updateBiomechanicsState } from "../utils/biomechanics";
+import OrthodonticScene from "@/components/OrthodonticScene";
+import { Tooth, TAD, ForceElastic, Archwire, BiomechanicsState } from "@/types";
+import { updateBiomechanicsState } from "@/utils/biomechanics";
 
 interface OrthodonticSimulatorProps {
   initialState?: BiomechanicsState;
@@ -22,11 +24,8 @@ export default function OrthodonticSimulator({
   const [overlayVectors, setOverlayVectors] = useState(false);
   const [selectedToothId, setSelectedToothId] = useState<string | null>(null);
   const [isSimulating, setIsSimulating] = useState(false);
-  const [simulationSpeed, setSimulationSpeed] = useState(1); // 1x, 2x, 4x, etc.
+  const [simulationSpeed, setSimulationSpeed] = useState(1);
 
-  /**
-   * SIMULATION LOOP
-   */
   useEffect(() => {
     if (!isSimulating) return;
 
@@ -35,7 +34,7 @@ export default function OrthodonticSimulator({
         const newState = updateBiomechanicsState(prevState, simulationSpeed);
         return newState;
       });
-    }, 1000); // Update every second
+    }, 1000);
 
     return () => clearInterval(interval);
   }, [isSimulating, simulationSpeed]);
@@ -365,9 +364,6 @@ export default function OrthodonticSimulator({
   );
 }
 
-/**
- * DEFAULT STATE FACTORY
- */
 function getDefaultState(): BiomechanicsState {
   const teeth = generateDefaultTeeth();
   return {
@@ -386,7 +382,6 @@ function getDefaultState(): BiomechanicsState {
 function generateDefaultTeeth(): Tooth[] {
   const teeth: Tooth[] = [];
   const toothData = [
-    // UPPER RIGHT
     { id: "UR8", fdi: 18, name: "Upper Right 3rd Molar", type: "molar" as const, pos: 0 },
     { id: "UR7", fdi: 17, name: "Upper Right 2nd Molar", type: "molar" as const, pos: 0.1 },
     { id: "UR6", fdi: 16, name: "Upper Right 1st Molar", type: "molar" as const, pos: 0.2 },
@@ -395,8 +390,6 @@ function generateDefaultTeeth(): Tooth[] {
     { id: "UR3", fdi: 13, name: "Upper Right Canine", type: "canine" as const, pos: 0.5 },
     { id: "UR2", fdi: 12, name: "Upper Right Lateral Incisor", type: "incisor" as const, pos: 0.6 },
     { id: "UR1", fdi: 11, name: "Upper Right Central Incisor", type: "incisor" as const, pos: 0.7 },
-
-    // UPPER LEFT
     { id: "UL1", fdi: 21, name: "Upper Left Central Incisor", type: "incisor" as const, pos: 0.7 },
     { id: "UL2", fdi: 22, name: "Upper Left Lateral Incisor", type: "incisor" as const, pos: 0.6 },
     { id: "UL3", fdi: 23, name: "Upper Left Canine", type: "canine" as const, pos: 0.5 },
@@ -405,8 +398,6 @@ function generateDefaultTeeth(): Tooth[] {
     { id: "UL6", fdi: 26, name: "Upper Left 1st Molar", type: "molar" as const, pos: 0.2 },
     { id: "UL7", fdi: 27, name: "Upper Left 2nd Molar", type: "molar" as const, pos: 0.1 },
     { id: "UL8", fdi: 28, name: "Upper Left 3rd Molar", type: "molar" as const, pos: 0 },
-
-    // LOWER LEFT
     { id: "LL8", fdi: 38, name: "Lower Left 3rd Molar", type: "molar" as const, pos: 0 },
     { id: "LL7", fdi: 37, name: "Lower Left 2nd Molar", type: "molar" as const, pos: 0.1 },
     { id: "LL6", fdi: 36, name: "Lower Left 1st Molar", type: "molar" as const, pos: 0.2 },
@@ -415,8 +406,6 @@ function generateDefaultTeeth(): Tooth[] {
     { id: "LL3", fdi: 33, name: "Lower Left Canine", type: "canine" as const, pos: 0.5 },
     { id: "LL2", fdi: 32, name: "Lower Left Lateral Incisor", type: "incisor" as const, pos: 0.6 },
     { id: "LL1", fdi: 31, name: "Lower Left Central Incisor", type: "incisor" as const, pos: 0.7 },
-
-    // LOWER RIGHT
     { id: "LR1", fdi: 41, name: "Lower Right Central Incisor", type: "incisor" as const, pos: 0.7 },
     { id: "LR2", fdi: 42, name: "Lower Right Lateral Incisor", type: "incisor" as const, pos: 0.6 },
     { id: "LR3", fdi: 43, name: "Lower Right Canine", type: "canine" as const, pos: 0.5 },

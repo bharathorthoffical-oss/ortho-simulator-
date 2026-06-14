@@ -1,3 +1,5 @@
+'use client';
+
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -6,7 +8,7 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { Tooth, TAD, ForceElastic, Archwire } from "../types";
+import { Tooth, TAD, ForceElastic, Archwire } from "@/types";
 
 interface OrthodonticSceneProps {
   teeth: Tooth[];
@@ -20,9 +22,6 @@ interface OrthodonticSceneProps {
   onSelectTooth: (id: string | null) => void;
 }
 
-/**
- * THREE.JS CLEANUP UTILITIES
- */
 function disposeObject(obj: THREE.Object3D): void {
   if (obj instanceof THREE.Mesh) {
     if (obj.geometry) {
@@ -59,7 +58,6 @@ export default function OrthodonticScene({
   const mountRef = useRef<HTMLDivElement>(null);
   const [hoveredTooth, setHoveredTooth] = useState<string | null>(null);
 
-  // THREE.JS Scene References
   const sceneRef = useRef<THREE.Scene | null>(null);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
@@ -73,9 +71,6 @@ export default function OrthodonticScene({
   const resizeObserverRef = useRef<ResizeObserver | null>(null);
   const resizeAnimationFrameRef = useRef<number | null>(null);
 
-  /**
-   * BUILD TOOTH MESH
-   */
   const buildToothMesh = useCallback(
     (tooth: Tooth, currentMode: typeof displayMode): THREE.Group => {
       const g = new THREE.Group();
@@ -97,18 +92,17 @@ export default function OrthodonticScene({
       } else if (currentMode === "stress") {
         const stressVal = Math.min(1.0, tooth.pdlStress || 0);
         if (stressVal > 0.7) {
-          crownColor = "#f43f5e"; // High stress
+          crownColor = "#f43f5e";
         } else if (stressVal > 0.3) {
-          crownColor = "#eab308"; // Medium stress
+          crownColor = "#eab308";
         } else {
-          crownColor = "#22d3ee"; // Low stress
+          crownColor = "#22d3ee";
         }
       } else if (currentMode === "root-only") {
         crownOpacity = 0.05;
         rootOpacity = 1.0;
       }
 
-      // CROWN MATERIALS
       const crownMat = new THREE.MeshStandardMaterial({
         color: isSelected ? "#22d3ee" : crownColor,
         roughness: 0.12,
@@ -133,7 +127,6 @@ export default function OrthodonticScene({
 
       const { width, height, depth, rootLength } = tooth.size;
 
-      // BUILD CROWN BASED ON TOOTH TYPE
       let crownMesh: THREE.Object3D;
 
       if (tooth.type === "molar") {
@@ -231,7 +224,6 @@ export default function OrthodonticScene({
       crownMesh.name = "crown";
       g.add(crownMesh);
 
-      // BUILD ROOT
       let rootMesh: THREE.Object3D;
 
       if (tooth.type === "molar") {
@@ -267,7 +259,6 @@ export default function OrthodonticScene({
       rootMesh.name = "root";
       g.add(rootMesh);
 
-      // PDL VISUALIZATION
       const pdlGeo = new THREE.CylinderGeometry(
         width * 0.42,
         width * 0.12,
@@ -278,7 +269,6 @@ export default function OrthodonticScene({
       pdlMesh.position.y = -(rootLength / 2) * sign;
       g.add(pdlMesh);
 
-      // BRACKETS
       if (tooth.bracket && tooth.bracket.enabled) {
         let bracketColor = "#9ca3af";
         if (tooth.bracket.type === "lingual") bracketColor = "#cbd5e1";
@@ -325,7 +315,6 @@ export default function OrthodonticScene({
         g.add(bGroup);
       }
 
-      // SELECTION WIREFRAME
       if (isSelected) {
         const borderGeo = new THREE.BoxGeometry(
           width + 1.25,
@@ -348,9 +337,6 @@ export default function OrthodonticScene({
     [selectedToothId]
   );
 
-  /**
-   * RENDER APPLIANCE LAYERS
-   */
   const renderApplianceLayers = useCallback(() => {
     if (
       !sceneRef.current ||
@@ -364,7 +350,6 @@ export default function OrthodonticScene({
     const teethGroup = teethGroupRef.current;
     const linesGroup = linesGroupRef.current;
 
-    // CLEAR OLD OBJECTS
     teethGroup.children.forEach((child) => disposeObject(child));
     teethGroup.clear();
 
@@ -373,7 +358,6 @@ export default function OrthodonticScene({
 
     meshesByToothIdRef.current = {};
 
-    // 1. RENDER TEETH
     teeth.forEach((t) => {
       if (t.isExtracted) return;
 
@@ -411,7 +395,6 @@ export default function OrthodonticScene({
       teethGroup.add(toothGeoGroup);
       meshesByToothIdRef.current[t.id] = toothGeoGroup;
 
-      // 2. FORCE VECTORS
       if (overlayVectors) {
         const fx = t.forces?.fx || 0;
         const fy = t.forces?.fy || 0;
@@ -448,7 +431,6 @@ export default function OrthodonticScene({
 
     scene.updateMatrixWorld(true);
 
-    // 3. ARCHWIRES
     const arches: ("upper" | "lower")[] = ["upper", "lower"];
     arches.forEach((arch) => {
       const wireSpec = arch === "upper" ? upperWire : lowerWire;
@@ -523,7 +505,6 @@ export default function OrthodonticScene({
       linesGroup.add(tubeMesh);
     });
 
-    // 4. ELASTICS
     elastics.forEach((el) => {
       const sourceGroup = meshesByToothIdRef.current[el.fromToothId];
       const targetGroup = el.toToothId
@@ -545,7 +526,6 @@ export default function OrthodonticScene({
       linesGroup.add(elasticMesh);
     });
 
-    // 5. TADs
     tads.forEach((tad) => {
       const screwGroup = new THREE.Group();
       screwGroup.position.set(tad.x, tad.y, tad.z);
@@ -579,16 +559,12 @@ export default function OrthodonticScene({
     buildToothMesh,
   ]);
 
-  /**
-   * INITIALIZE THREE.JS SCENE
-   */
   useEffect(() => {
     if (!mountRef.current) return;
 
     const width = mountRef.current.clientWidth || 800;
     const height = mountRef.current.clientHeight || 550;
 
-    // SCENE SETUP
     const scene = new THREE.Scene();
     scene.background = new THREE.Color("#090d16");
     sceneRef.current = scene;
@@ -614,7 +590,6 @@ export default function OrthodonticScene({
     controls.minDistance = 15;
     controlsRef.current = controls;
 
-    // LIGHTING
     const ambientLight = new THREE.AmbientLight("#1e293b", 1.4);
     scene.add(ambientLight);
 
@@ -629,7 +604,6 @@ export default function OrthodonticScene({
     backLight.position.set(-20, -10, -30);
     scene.add(backLight);
 
-    // GINGIVAL ARCHES
     const upperGumPoints: THREE.Vector3[] = [];
     const lowerGumPoints: THREE.Vector3[] = [];
 
@@ -685,7 +659,6 @@ export default function OrthodonticScene({
     scene.add(linesGroup);
     linesGroupRef.current = linesGroup;
 
-    // RAYCASTER & MOUSE EVENTS
     const handleCanvasClick = (e: MouseEvent) => {
       const rect = renderer.domElement.getBoundingClientRect();
       mouseRef.current.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
@@ -753,7 +726,6 @@ export default function OrthodonticScene({
     renderer.domElement.addEventListener("click", handleCanvasClick);
     renderer.domElement.addEventListener("mousemove", handleCanvasMouseMove);
 
-    // ANIMATION LOOP
     const animate = () => {
       animationIdRef.current = requestAnimationFrame(animate);
       controls.update();
@@ -761,7 +733,6 @@ export default function OrthodonticScene({
     };
     animate();
 
-    // RESIZE OBSERVER
     const resizeObserver = new ResizeObserver((entries) => {
       const entry = entries[0];
       if (!entry) return;
@@ -782,7 +753,6 @@ export default function OrthodonticScene({
     resizeObserver.observe(mountRef.current);
     resizeObserverRef.current = resizeObserver;
 
-    // CLEANUP
     return () => {
       if (animationIdRef.current) {
         cancelAnimationFrame(animationIdRef.current);
@@ -810,9 +780,6 @@ export default function OrthodonticScene({
     };
   }, []);
 
-  /**
-   * RENDER WHEN PROPS CHANGE
-   */
   useEffect(() => {
     renderApplianceLayers();
   }, [
@@ -827,7 +794,6 @@ export default function OrthodonticScene({
     renderApplianceLayers,
   ]);
 
-  // FDI region tags
   const activeSelectedTooth = teeth.find((t) => t.id === selectedToothId);
 
   return (

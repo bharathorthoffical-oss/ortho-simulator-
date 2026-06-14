@@ -31,40 +31,40 @@ export interface ToothSize {
 export interface BracketSpec {
   enabled: boolean;
   type: "conventional" | "self-ligating" | "lingual" | "aligner-attachment";
-  torque: number; // degrees
-  tip: number; // degrees
-  inOut: number; // mm
-  heightOffset: number; // mm
-  mesioDistalOffset: number; // mm
+  torque: number;
+  tip: number;
+  inOut: number;
+  heightOffset: number;
+  mesioDistalOffset: number;
   slotSize: "0.018" | "0.022";
 }
 
 export interface Displacement {
-  x: number; // mm
-  y: number; // mm
-  z: number; // mm
-  pitch: number; // degrees (tipping bucco-lingually)
-  yaw: number; // degrees (rotation around vertical axis)
-  roll: number; // degrees (torque)
+  x: number;
+  y: number;
+  z: number;
+  pitch: number;
+  yaw: number;
+  roll: number;
 }
 
 export interface Tooth {
-  id: string; // e.g., "UR1", "LL8"
-  fdi: number; // FDI notation (11-18 upper right, 21-28 upper left, etc.)
-  name: string; // e.g., "Upper Right Central Incisor"
+  id: string;
+  fdi: number;
+  name: string;
   type: "incisor" | "canine" | "premolar" | "molar";
   arch: "upper" | "lower";
-  archPosition: number; // 0-1 along arch curve
+  archPosition: number;
   size: ToothSize;
   bracket?: BracketSpec;
-  displacement: Displacement; // Current movement
-  treatmentOffset: Displacement; // Planned movement
-  forces: Force3D; // Applied forces (grams converted to Newtons)
-  moments: Moment3D; // Applied moments
-  centerOfResistance: Vector3D; // Calculated position
-  pdlStress: number; // 0-1 normalized stress
+  displacement: Displacement;
+  treatmentOffset: Displacement;
+  forces: Force3D;
+  moments: Moment3D;
+  centerOfResistance: Vector3D;
+  pdlStress: number;
   isExtracted: boolean;
-  rootResorption: number; // 0-1
+  rootResorption: number;
 }
 
 export interface TAD {
@@ -74,19 +74,19 @@ export interface TAD {
   z: number;
   arch: "upper" | "lower";
   location: "buccal" | "palatal" | "infrazygomatic" | "mandibular-buccal" | "interradicular";
-  diameter: number; // mm
-  length: number; // mm
-  attachedToothIds: string[]; // Teeth this TAD applies force to
+  diameter: number;
+  length: number;
+  attachedToothIds: string[];
 }
 
 export interface ForceElastic {
   id: string;
   fromToothId: string;
-  toToothId?: string; // Optional: for tooth-to-tooth elastics
-  fromTadId?: string; // Optional: for TAD elastics
+  toToothId?: string;
+  fromTadId?: string;
   type: "class-ii" | "class-iii" | "vertical" | "crossbite" | "box" | "triangular";
-  force: number; // ounces (oz)
-  color: string; // hex color
+  force: number;
+  color: string;
 }
 
 export interface Archwire {
@@ -94,9 +94,9 @@ export interface Archwire {
   enabled: boolean;
   arch: "upper" | "lower";
   material: "NiTi" | "CopperNiTi" | "TMA" | "StainlessSteel";
-  size: string; // e.g., "0.014", "0.019x0.025"
-  engagement: "full" | "partial" | "bypass"; // Engagement level
-  force: number; // grams-force
+  size: string;
+  engagement: "full" | "partial" | "bypass";
+  force: number;
 }
 
 export interface BiomechanicsState {
@@ -104,22 +104,22 @@ export interface BiomechanicsState {
   tads: TAD[];
   elastics: ForceElastic[];
   archwires: Archwire[];
-  simulationTime: number; // days
-  totalForce: number; // Total force applied
+  simulationTime: number;
+  totalForce: number;
 }
 
 export interface Treatment {
   id: string;
   name: string;
   description: string;
-  extractionSites: string[]; // Tooth IDs to extract
+  extractionSites: string[];
   appliances: {
     brackets: BracketSpec[];
     archwires: Archwire[];
     elastics: ForceElastic[];
     tads: TAD[];
   };
-  timeline: number; // months
+  timeline: number;
 }
 
 export interface MaloclusionPreset {
